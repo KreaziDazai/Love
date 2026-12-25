@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лист для тебе</title>
+<style>
+:root{--gold:#ffd16b;--ink:#0b0b20;--paper:#fffaff;--violet:#9b72dc}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#fff}
+body{background:#09091a;overflow:hidden}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 55%,#20204a 0%,#101027 40%,#080817 100%);z-index:-3}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:22px;text-align:center;opacity:0;pointer-events:none;transition:opacity .8s}
+.screen.active{opacity:1;pointer-events:auto}
+.hint{font-size:13px;letter-spacing:2px;color:#d4c9ec;margin-top:22px}
+.love-languages{position:absolute;inset:4% 3%;display:flex;flex-wrap:wrap;align-content:space-evenly;justify-content:center;gap:10px 17px;padding:12px;color:#f2eaff;font-family:Arial,sans-serif;font-size:clamp(12px,2.8vw,15px);text-shadow:0 0 12px #c5a5ff;opacity:.58;animation:softGlow 3s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+.love-languages span{white-space:nowrap;opacity:.88}
+@keyframes softGlow{from{opacity:.72;filter:drop-shadow(0 0 2px #bca0ff)}to{opacity:1;filter:drop-shadow(0 0 9px #bca0ff)}}
+
+.envelope-wrap{cursor:pointer;filter:drop-shadow(0 12px 30px #0009);transition:transform .4s}
+.envelope-wrap:hover{transform:translateY(-6px) scale(1.03)}
+.envelope{position:relative;width:min(78vw,330px);height:205px;background:linear-gradient(145deg,#e9e5f4,#b9b4d2);border-radius:8px;box-shadow:0 0 45px #a78be755;overflow:hidden}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(35deg,transparent 49%,#aaa5c7 50%,transparent 51%),linear-gradient(-35deg,transparent 49%,#c6c1dc 50%,transparent 51%)}
+.flap{position:absolute;top:0;left:0;width:0;height:0;border-left:165px solid transparent;border-right:165px solid transparent;border-top:118px solid #d5d0e5;transform-origin:top;transition:transform .8s;z-index:2}
+.seal{position:absolute;z-index:3;left:50%;top:47%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d5a4ff,#7144a6 65%,#4b2d79);box-shadow:0 3px 10px #43305c}
+.envelope.open .flap{transform:rotateX(180deg)}
+.envelope.open{transform:translateY(30px);opacity:.25;transition:all 1s}
+.envelope.open .seal{opacity:0}
+.letter{position:relative;z-index:1;width:min(90vw,470px);max-height:78vh;overflow:auto;text-align:left;background:linear-gradient(150deg,#fffaff,#eee8f7);color:#51466b;border-radius:12px;padding:27px 25px;box-shadow:0 15px 60px #0009;transform:translateY(35px) scale(.92);transition:transform .8s;line-height:1.55}
+.letter.show{transform:translateY(0) scale(1)}
+.letter h1{font-size:22px;font-weight:normal;font-style:italic;color:#a47bd0;margin:0 0 18px}
+.letter p{font-size:15px;margin:0 0 13px}
+.sign{font-style:italic;text-align:right;color:#a47bd0}
+button{border:0;border-radius:30px;background:linear-gradient(90deg,#ffd982,#ffbf54);color:#553a26;padding:13px 34px;font-weight:bold;letter-spacing:.3px;cursor:pointer;box-shadow:0 5px 20px #ffc45b44;font-size:14px}
+button:active{transform:scale(.97)}
+.actions{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;margin-top:22px;width:min(85vw,320px)}
+.secondary{background:transparent;border:1px solid #ffffff55;color:#ddd1ee;box-shadow:none}
+.galaxy{width:min(92vw,520px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center}
+.galaxy:before,.galaxy:after{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 7deg,#e8dcff 7.5deg 8deg,transparent 9deg 13deg);filter:blur(2px);mask-image:radial-gradient(ellipse,transparent 0 16%,#000 22% 42%,transparent 70%);animation:spin 18s linear infinite;pointer-events:none}
+.galaxy:after{inset:20%;transform:rotate(35deg);opacity:.8;animation:spin 12s linear infinite reverse}
+.galaxy-words{position:absolute;inset:0;z-index:2;pointer-events:none}
+.galaxy-word{position:absolute;left:50%;top:50%;white-space:nowrap;font-family:Arial,sans-serif;font-size:clamp(8px,1.8vw,12px);font-weight:600;color:#f4eaff;text-shadow:0 0 7px #c9aaff,0 0 15px #9871dc;opacity:.9;transform:translate(-50%,-50%);animation:wordGlow 2.8s ease-in-out infinite alternate}
+@keyframes wordGlow{from{opacity:.55;text-shadow:0 0 4px #c9aaff}to{opacity:1;text-shadow:0 0 10px #fff,0 0 19px #a77aff}}
+.core{width:18%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff7d5 15%,#b9a4ff 35%,#6450a5 65%,transparent 75%);box-shadow:0 0 55px 25px #c3b1ff88}
+@keyframes spin{to{transform:rotate(360deg)}}
+.final-title{font-size:25px;font-style:italic;color:#e9dfff;text-shadow:0 0 18px #b69aff;margin-top:15px}
+.portrait{width:min(68vw,300px);height:min(58vh,390px);object-fit:cover;border-radius:48% 48% 42% 42%;filter:grayscale(1) contrast(1.2);opacity:.75;mask-image:linear-gradient(to bottom,#000 65%,transparent)}
+.small{font-size:12px;color:#c6bbdc;margin-top:10px}
+@media(max-height:650px){.letter{max-height:68vh;padding:20px}.letter p{font-size:14px}.envelope{height:170px}.flap{border-left-width:39vw;border-right-width:39vw;border-top-width:100px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<section class="screen active" id="intro">
+  <div class="envelope-wrap" id="openLetter" aria-label="Відкрити лист">
+    <div class="envelope" id="envelope"><div class="flap"></div><div class="seal"></div></div>
+  </div>
+  <div class="hint">ДЛЯ ТЕБЕ Є ДЕЩО ОСОБЛИВЕ</div>
+  <div class="small">Натисни на конверт, щоб відкрити</div>
+</section>
+<section class="screen" id="letterScreen">
+  <div class="love-languages" aria-label="Я тебе люблю різними мовами">
+    <span>Я тебе люблю</span><span>I love you</span><span>Je t’aime</span>
+    <span>Te amo</span><span>Ti amo</span><span>Ich liebe dich</span>
+    <span>Я люблю тебя</span><span>愛してる</span><span>사랑해</span>
+    <span>我爱你</span><span>Σ’ αγαπώ</span><span>Я кохаю тебе</span>
+    <span>אני אוהב אותך</span><span>Seni seviyorum</span><span>أحبك</span>
+    <span>Ik hou van jou</span><span>Kocham cię</span><span>Eu te amo</span>
+    <span>Te iubesc</span><span>ฉันรักคุณ</span><span>Ngiyakuthanda</span>
+  </div>
+  <article class="letter" id="letter">
+    <h1>Лєра♥️, моє сонце…</h1>
+    <p>Я довго думав, як передати словами те, що відчуваю. Іноді звичайних слів замало, але все ж хочу, щоб ти знав, наскільки ти важливий для мене.</p>
+    <p>Дякую тобі за усмішку, за тепло, за моменти, які хочеться зберегти в пам’яті. Навіть найпростіший день стає особливим, коли в ньому є ти.</p>
+    <p>Нехай попереду буде ще багато щасливих митей, щирих розмов і спільних спогадів. Я дуже ціную тебе.</p>
+    <p class="sign">З теплом і ніжністю ❤️</p>
+  </article>
+  <div class="actions"><button id="accept">Прийняти</button><button class="secondary" id="back">Повернутися до конверта</button></div>
+</section>
+<section class="screen" id="galaxyScreen">
+  <div class="galaxy" aria-label="Галактика зі слів «Я тебе люблю» різними мовами"><div class="galaxy-words" id="galaxyWords"></div><div class="core"></div></div>
+  <div class="final-title">Ти — цілий всесвіт</div>
+  <div class="small">І в ньому є особливе місце для тебе</div>
+  <div class="actions"><button id="again">Переглянути ще раз</button></div>
+</section>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');let stars=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);stars=Array.from({length:150},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.5+.2,a:Math.random(),s:Math.random()*.012+.003}))}
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){s.a+=s.s;if(s.a>1||s.a<.15)s.s*=-1;ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(draw)}
+resize();addEventListener('resize',resize);draw();
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+document.getElementById('openLetter').onclick=()=>{document.getElementById('envelope').classList.add('open');setTimeout(()=>{show('letterScreen');setTimeout(()=>document.getElementById('letter').classList.add('show'),100)},650)};
+// Слова розташовуються вздовж спіральних рукавів, утворюючи галактику.
+const loveWords=[
+  'Я тебе люблю','I love you','Je t’aime','Te amo','Ti amo','Ich liebe dich',
+  'Я люблю тебя','愛してる','사랑해','我爱你','Σ’ αγαπώ','Я кохаю тебе',
+  'אני אוהב אותך','Seni seviyorum','أحبك','Ik hou van jou','Kocham cię',
+  'Eu te amo','Te iubesc','ฉันรักคุณ','Ngiyakuthanda','Mahal kita',
+  '我爱你','愛してるよ','אני אוהבת אותך','Volim te','Miluji tě',
+  'Aš tave myliu','Ես քեզ սիրում եմ','მიყვარხარ','Kocham cię',
+  ' люблю тебя','Szeretlek','T’estimo',' 사랑해요','我喜欢你',
+  'Minä rakastan sinua','Jeg elsker dig','Jag älskar dig','Jeg elsker deg',
+  'Ik hou van je','愛してる','Te quiero','Amo-te','Обичам те'
+];
+const wordField=document.getElementById('galaxyWords');
+for(let i=0;i<150;i++){
+  const arm=i%3;
+  const progress=0.16+(i/150)*0.84;
+  const angle=progress*Math.PI*5.2+arm*(Math.PI*2/3);
+  const radius=progress*43;
+  const x=50+Math.cos(angle)*radius;
+  const y=50+Math.sin(angle)*radius*0.72;
+  const span=document.createElement('span');
+  span.className='galaxy-word';
+  span.textContent=loveWords[i%loveWords.length];
+  span.style.left=x+'%';
+  span.style.top=y+'%';
+  span.style.animationDelay=(i%17)*-0.16+'s';
+  span.style.fontSize=(8+(i%4)*1.1)+'px';
+  wordField.appendChild(span);
+}
+document.getElementById('accept').onclick=()=>show('galaxyScreen');
+document.getElementById('back').onclick=()=>{document.getElementById('letter').classList.remove('show');document.getElementById('envelope').classList.remove('open');show('intro')};
+document.getElementById('again').onclick=()=>{document.getElementById('letter').classList.remove('show');document.getElementById('envelope').classList.remove('open');show('intro')};
+</script>
+</body></html>
